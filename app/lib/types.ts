@@ -59,11 +59,26 @@ export interface ApiRequest {
   body: string;      // Raw body text
 }
 
+/** A single cookie returned by the server in a `Set-Cookie` response header. */
+export interface Cookie {
+  name: string;      // Cookie name
+  value: string;     // Cookie value
+  domain?: string;   // `Domain` attribute, if set
+  path?: string;     // `Path` attribute, if set
+  expires?: string;  // Raw `Expires` attribute value, if set
+  maxAge?: number;   // `Max-Age` attribute in seconds, if set
+  secure: boolean;   // `Secure` attribute present
+  httpOnly: boolean; // `HttpOnly` attribute present
+  sameSite?: "lax" | "strict" | "none"; // `SameSite` attribute, if valid
+  raw: string;       // Original `Set-Cookie` header value
+}
+
 /** Represents the response we get back from an API */
 export interface ApiResponse {
   status: number;        // HTTP status code (200, 404, 500, etc.)
   statusText: string;    // Human-readable status ("OK", "Not Found")
-  headers: Record<string, string>;  // Response headers
+  headers: Record<string, string>;  // Response headers (Set-Cookie excluded - see `cookies`)
+  cookies: Cookie[];     // Parsed from every `Set-Cookie` response header
   body: string;          // Response body as text
   time: number;          // How long the request took (in milliseconds)
   size: number;          // Response size in bytes
@@ -85,6 +100,7 @@ export interface ProxyResponse {
   status: number;
   statusText: string;
   headers: Record<string, string>;
+  cookies: Cookie[];    // Parsed from every `Set-Cookie` response header
   body: string;
 }
 

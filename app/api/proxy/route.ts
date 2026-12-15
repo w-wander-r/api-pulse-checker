@@ -6,6 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { lookup as dnsLookupRaw } from "node:dns";
 import { promisify } from "node:util";
 import type { ProxyRequest, ProxyResponse } from "../../lib/types";
+import { parseSetCookies } from "../../lib/cookies";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -308,11 +309,26 @@ export async function POST(request: NextRequest) {
         continue;
       }
 
-      // Final response - strip hop-by-hop headers before echoing back to the client.
+      const headersLike = res.headers as {
+        getSetCookie?: () => string[];
+      };
+      let rawCookies: string[] = [];
+      if (typeof headersLike.getSetCookie === "function") {
+        rawCookies = headersLike.getSetCookie();
+      } else {
+        // Fallback for fetch implementations without getSetCookie():
+        // iteration yields each Set-Cookie entry individually.
+        for (const [key, value] of res.headers) {
+          if (key.toLowerCase() === "set-cookie") rawCookies.push(value);
+        }
+      }
+
       const responseBody = await limitedText(res);
       const responseHeaders: Record<string, string> = {};
       for (const [key, value] of res.headers) {
-        if (HOP_BY_HOP_HEADERS.has(key.toLowerCase())) continue;
+        const lowerKey = key.toLowerCase();
+        if (HOP_BY_HOP_HEADERS.has(lowerKey)) continue;
+        if (lowerKey === "set-cookie") continue;
         responseHeaders[key] = value;
       }
 
@@ -320,6 +336,7 @@ export async function POST(request: NextRequest) {
         status: res.status,
         statusText: res.statusText,
         headers: responseHeaders,
+        cookies: parseSetCookies(rawCookies),
         body: responseBody,
       };
 

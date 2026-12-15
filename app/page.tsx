@@ -157,6 +157,7 @@ export default function Home() {
         status: proxyData.status,
         statusText: proxyData.statusText,
         headers: proxyData.headers,
+        cookies: proxyData.cookies ?? [],
         body: responseBody,
         time: endTime - startTime,
         size: new Blob([responseBody]).size,
@@ -211,6 +212,7 @@ export default function Home() {
         status: 0,
         statusText: "Network Error",
         headers: {},
+        cookies: [],
         body:
           error instanceof Error
             ? `Error: ${error.message}`

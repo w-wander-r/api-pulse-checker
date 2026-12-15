@@ -5,6 +5,7 @@
 // - Status code
 // - Response time
 // - Response headers
+// - Response cookies (parsed from `Set-Cookie` headers)
 // - Response body (formatted JSON when possible)
 // ============================================================
 
@@ -43,6 +44,32 @@ export default function ResponseViewer({ response, isLoading }: ResponseViewerPr
       console.error("Failed to copy:", err);
     }
   };
+
+  // ---- COPY COOKIES TO CLIPBOARD ----
+  // Copied as a `Cookie` request-header value (name=value; name2=value2) so
+  // it can be pasted straight into another client's Cookie header.
+  const handleCopyCookies = async () => {
+    if (!response?.cookies?.length) return;
+
+    try {
+      const text = response.cookies.map((c) => `${c.name}=${c.value}`).join("; ");
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      // Reset after 2 seconds
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy cookies:", err);
+    }
+  };
+
+  // Small yes/no badge for the Secure / HttpOnly columns.
+  const cookieFlag = (on: boolean) => (
+    <span className={`px-2 py-0.5 rounded text-xs ${
+      on ? "bg-green-900/50 text-green-400" : "bg-slate-800 text-slate-600"
+    }`}>
+      {on ? "Yes" : "No"}
+    </span>
+  );
 
   // ---- COLOR CODING FOR STATUS CODES ----
   const getStatusColor = (status: number): string => {
@@ -227,7 +254,7 @@ export default function ResponseViewer({ response, isLoading }: ResponseViewerPr
           Headers
         </button>
 
-        {/* Cookies Tab (for future use) */}
+        {/* Cookies Tab */}
         <button
           type="button"
           onClick={() => setActiveTab("cookies")}
@@ -238,6 +265,9 @@ export default function ResponseViewer({ response, isLoading }: ResponseViewerPr
           }`}
         >
           Cookies
+          {response.cookies.length > 0 && (
+            <span className="ml-1.5 inline-block w-1.5 h-1.5 rounded-full bg-blue-400 align-middle" />
+          )}
         </button>
       </div>
 
@@ -308,15 +338,78 @@ export default function ResponseViewer({ response, isLoading }: ResponseViewerPr
           </div>
         )}
 
-        {/* Cookies Content (placeholder) */}
+        {/* Cookies Content */}
         {activeTab === "cookies" && (
-          <div className="bg-slate-900 p-4 rounded-lg">
-            <p className="text-slate-500 text-sm">
-              Cookie information will appear here
-            </p>
-            <p className="text-slate-600 text-xs mt-1">
-              Coming soon - view cookies returned by the server
-            </p>
+          <div className="bg-slate-900 p-4 rounded-lg overflow-auto max-h-96">
+            {response.cookies.length > 0 ? (
+              <div className="flex flex-col gap-4">
+                <button
+                  onClick={handleCopyCookies}
+                  className="px-3 py-1.5 rounded text-xs font-medium bg-slate-700 text-slate-300 hover:bg-slate-600 hover:text-white transition-all"
+                  title="Copy cookies as a Cookie header value (name=value; ...)"
+                >
+                  Copy cookies
+                </button>
+
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-slate-400 border-b border-slate-700">
+                      <th className="text-left py-2 pr-4">Name</th>
+                      <th className="text-left py-2 pr-4">Value</th>
+                      <th className="text-left py-2 pr-4">Domain</th>
+                      <th className="text-left py-2 pr-4">Path</th>
+                      <th className="text-left py-2 pr-4">Expires</th>
+                      <th className="text-left py-2 pr-4">Max-Age</th>
+                      <th className="text-left py-2">Secure</th>
+                      <th className="text-left py-2">HttpOnly</th>
+                      <th className="text-left py-2">SameSite</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {response.cookies.map((cookie, index) => (
+                      <tr
+                        key={`${index}-${cookie.name}`}
+                        className="border-b border-slate-800"
+                      >
+                        <td className="py-2 pr-4 text-slate-300 font-mono">
+                          {cookie.name}
+                        </td>
+                        <td className="py-2 pr-4 text-slate-400 font-mono break-all">
+                          {cookie.value}
+                        </td>
+                        <td className="py-2 pr-4 text-slate-500 font-mono text-xs">
+                          {cookie.domain ?? "—"}
+                        </td>
+                        <td className="py-2 pr-4 text-slate-500 font-mono text-xs">
+                          {cookie.path ?? "—"}
+                        </td>
+                        <td className="py-2 pr-4 text-slate-500 font-mono text-xs">
+                          {cookie.expires ?? "—"}
+                        </td>
+                        <td className="py-2 pr-4 text-slate-500 font-mono text-xs">
+                          {cookie.maxAge ?? "—"}
+                        </td>
+                        <td className="py-2 pr-4">{cookieFlag(cookie.secure)}</td>
+                        <td className="py-2 pr-4">{cookieFlag(cookie.httpOnly)}</td>
+                        <td className="py-2 text-slate-500 font-mono text-xs">
+                          {cookie.sameSite ?? "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="text-center py-4">
+                <p className="text-slate-500 text-sm">
+                  No cookies returned by the server
+                </p>
+                <p className="text-slate-600 text-xs mt-1">
+                  Cookies appear here when the response includes `Set-Cookie`{" "}
+                  headers.
+                </p>
+              </div>
+            )}
           </div>
         )}
       </div>
