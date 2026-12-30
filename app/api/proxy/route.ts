@@ -1,3 +1,27 @@
+/**
+ * @swagger
+ * /api/proxy:
+ *   post:
+ *     tags: [Proxy]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [url]
+ *             properties:
+ *               method: { type: string }
+ *               url: { type: string }
+ *               headers: { type: object }
+ *               body: { type: string }
+ *               bodyBase64: { type: string }
+ *               isBase64: { type: boolean }
+ *     responses:
+ *       200: { description: Proxy response }
+ *       403: { description: SSRF blocked }
+ */
+
 // ============================================================
 // API ROUTE - POST /api/proxy
 // ============================================================

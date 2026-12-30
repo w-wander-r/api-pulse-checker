@@ -1,3 +1,13 @@
+/**
+ * @swagger
+ * /api/db/health:
+ *   get:
+ *     tags: [Internal]
+ *     x-scanner-skip: true
+ *     responses:
+ *       200: { description: Healthy }
+ */
+
 // ============================================================
 // API ROUTE - GET /api/db/health
 // ============================================================

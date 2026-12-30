@@ -1,3 +1,14 @@
+/**
+ * @swagger
+ * /api/auth/{...all}:
+ *   get:
+ *     tags: [Internal]
+ *     x-scanner-skip: true
+ *   post:
+ *     tags: [Internal]
+ *     x-scanner-skip: true
+ */
+
 // ============================================================
 // API ROUTE - /api/auth/[...all] (Better Auth catch-all)
 // ============================================================

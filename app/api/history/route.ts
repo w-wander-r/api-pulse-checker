@@ -1,3 +1,45 @@
+/**
+ * @swagger
+ * /api/history:
+ *   get:
+ *     tags: [History]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: query
+ *         name: limit
+ *         schema: { type: integer, default: 50 }
+ *     responses:
+ *       200: { description: List of history items }
+ *       401: { description: Unauthorized }
+ *   post:
+ *     tags: [History]
+ *     security: [{ bearerAuth: [] }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [method, url]
+ *             properties:
+ *               method: { type: string, enum: [GET, POST, PUT, DELETE, PATCH] }
+ *               url: { type: string }
+ *               headers: { type: array, items: { type: object } }
+ *               body: { type: string }
+ *               status: { type: integer }
+ *               durationMs: { type: integer }
+ *               responseSize: { type: integer }
+ *     responses:
+ *       201: { description: Created }
+ *       401: { description: Unauthorized }
+ *   delete:
+ *     tags: [History]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Cleared }
+ *       401: { description: Unauthorized }
+ */
+
 // ============================================================
 // API ROUTE - /api/history
 // ============================================================

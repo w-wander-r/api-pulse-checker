@@ -1,3 +1,20 @@
+/**
+ * @swagger
+ * /api/history/{id}:
+ *   delete:
+ *     tags: [History]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200: { description: Deleted }
+ *       401: { description: Unauthorized }
+ *       404: { description: Not found }
+ */
+
 // ============================================================
 // API ROUTE - DELETE /api/history/:id
 // ============================================================
